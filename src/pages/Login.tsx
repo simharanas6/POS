@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Wheat, Lock, Mail, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { isSupabaseMock, supabase } from '@/lib/supabase';
 
@@ -58,15 +58,25 @@ export default function Login() {
     }
   };
 
+  const handleMasterLogin = async () => {
+    setBusy(true);
+    setError(null);
+    const { error: err } = await signIn('simharana@kkfood.in', 'password123');
+    if (err) setError(friendlyError(err));
+    setBusy(false);
+  };
+
   return (
     <div className="min-h-screen bg-cream flex flex-col md:flex-row">
       <div className="md:w-1/2 bg-brand text-white flex flex-col justify-center px-8 py-14 md:px-16 relative overflow-hidden">
         <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gold/20 blur-2xl" />
         <div className="absolute bottom-10 -left-20 w-64 h-64 rounded-full bg-black/10 blur-xl" />
         <div className="relative max-w-md">
-          <div className="w-14 h-14 rounded-2xl bg-gold flex items-center justify-center mb-6 shadow-lift">
-            <Wheat className="w-7 h-7 text-brand" strokeWidth={2.2} />
-          </div>
+          <img
+            src="/assets/aistudio/KK_Web_Logo_3d7ef3fe.png"
+            alt="Kashyap's Kairuchi"
+            className="w-24 h-24 rounded-2xl object-contain bg-cream p-1 mb-6 shadow-lift"
+          />
           <h1 className="font-display text-4xl md:text-5xl font-bold leading-tight">
             Kashyap's Kairuchi
           </h1>
@@ -91,9 +101,11 @@ export default function Login() {
       <div className="md:w-1/2 flex items-center justify-center px-6 py-14">
         <div className="w-full max-w-sm">
           <div className="md:hidden flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-brand flex items-center justify-center">
-              <Wheat className="w-5 h-5 text-gold" />
-            </div>
+            <img
+              src="/assets/aistudio/KK_Web_Logo_3d7ef3fe.png"
+              alt="Kashyap's Kairuchi"
+              className="w-12 h-12 rounded-xl object-contain bg-cream border border-gold-pale p-0.5 shrink-0"
+            />
             <div>
               <p className="font-display font-bold text-brand text-lg leading-none">Kashyap's Kairuchi</p>
               <p className="text-ink-faint text-xs mt-0.5">Staff sign in</p>
@@ -155,6 +167,17 @@ export default function Login() {
             <button type="submit" disabled={busy} className="btn-primary w-full py-3 text-[15px]">
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
+
+            {isSupabaseMock && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleMasterLogin()}
+                className="btn-secondary w-full py-2.5 text-sm"
+              >
+                Master Login (Super Admin)
+              </button>
+            )}
           </form>
 
           <p className="text-xs text-ink-faint mt-8 text-center leading-relaxed">

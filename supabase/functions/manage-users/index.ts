@@ -166,7 +166,7 @@ Deno.serve(async (req: Request) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      if (!["super_admin", "office_manager", "posc", "prorc"].includes(role)) {
+      if (!["super_admin", "business_founder", "office_manager", "posc", "prorc"].includes(role)) {
         return new Response(JSON.stringify({ error: "Invalid role." }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },

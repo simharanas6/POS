@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   LayoutDashboard, Package, Receipt, Users, ClipboardList, Truck,
-  Building2, LogOut, Menu, X, Wheat, Store, Landmark, Handshake, IdCard, ScanLine,
+  Building2, LogOut, Menu, X, Store, Landmark, Handshake, IdCard, ScanLine,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import type { Role } from '@/lib/types';
@@ -21,21 +21,22 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { key: 'invoices', label: 'Invoicing / POS', icon: Receipt, roles: ['super_admin', 'office_manager', 'posc'] },
-  { key: 'inventory', label: 'Products', icon: Package, roles: ['super_admin', 'office_manager', 'posc', 'prorc'] },
-  { key: 'stalls', label: 'Stalls', icon: Store, roles: ['super_admin', 'office_manager'] },
-  { key: 'customers', label: 'Customers', icon: Users, roles: ['super_admin', 'office_manager', 'posc', 'prorc'] },
-  { key: 'preorders', label: 'Pre-orders', icon: ClipboardList, roles: ['super_admin', 'office_manager', 'prorc'] },
-  { key: 'tracking', label: 'Order Tracking', icon: Truck, roles: ['super_admin', 'office_manager'] },
-  { key: 'sourcing', label: 'Sourcing & Manufacturing', icon: Handshake, roles: ['super_admin', 'office_manager'] },
-  { key: 'scans', label: 'Scan Bills', icon: ScanLine, roles: ['super_admin', 'office_manager'] },
-  { key: 'accounts', label: 'Accounts', icon: Landmark, roles: ['super_admin', 'office_manager'] },
-  { key: 'company', label: 'Company', icon: Building2, roles: ['super_admin'] },
-  { key: 'employees', label: 'Team & Access', icon: IdCard, superOnly: true },
+  { key: 'invoices', label: 'Invoicing', icon: Receipt, roles: ['super_admin', 'business_founder', 'office_manager', 'posc'] },
+  { key: 'inventory', label: 'Products', icon: Package, roles: ['super_admin', 'business_founder', 'office_manager', 'posc', 'prorc'] },
+  { key: 'stalls', label: 'Stalls', icon: Store, roles: ['super_admin', 'business_founder', 'office_manager'] },
+  { key: 'customers', label: 'Customers', icon: Users, roles: ['super_admin', 'business_founder', 'office_manager', 'posc', 'prorc'] },
+  { key: 'preorders', label: 'Pre-orders', icon: ClipboardList, roles: ['super_admin', 'business_founder', 'office_manager', 'prorc'] },
+  { key: 'tracking', label: 'Order Tracking', icon: Truck, roles: ['super_admin', 'business_founder', 'office_manager'] },
+  { key: 'sourcing', label: 'Sourcing & Manufacturing', icon: Handshake, roles: ['super_admin', 'business_founder', 'office_manager'] },
+  { key: 'scans', label: 'Scan Bills', icon: ScanLine, roles: ['super_admin', 'business_founder', 'office_manager'] },
+  { key: 'accounts', label: 'Accounts', icon: Landmark, roles: ['super_admin', 'business_founder', 'office_manager'] },
+  { key: 'company', label: 'Company', icon: Building2, roles: ['super_admin', 'business_founder'] },
+  { key: 'employees', label: 'Team & Access', icon: IdCard, roles: ['super_admin', 'business_founder'] },
 ];
 
 const ROLE_LABELS: Record<Role, string> = {
   super_admin: 'Super Administrator',
+  business_founder: 'Business Founder',
   office_manager: 'Office Manager',
   posc: 'POS Cashier',
   prorc: 'Pre-order Clerk',
@@ -71,9 +72,11 @@ export default function Layout({ page, onNavigate, children }: LayoutProps) {
       {/* Desktop sidebar */}
       <aside className="hidden md:flex md:w-64 shrink-0 flex-col bg-brand text-white sticky top-0 h-screen">
         <div className="px-5 py-6 flex items-center gap-3 border-b border-white/10">
-          <div className="w-10 h-10 rounded-xl bg-gold flex items-center justify-center shrink-0">
-            <Wheat className="w-5 h-5 text-brand" />
-          </div>
+          <img
+            src="/assets/aistudio/KK_Web_Logo_3d7ef3fe.png"
+            alt="Kashyap's Kairuchi"
+            className="w-11 h-11 rounded-xl object-contain bg-cream p-0.5 shrink-0"
+          />
           <div className="leading-tight">
             <p className="font-display font-bold text-[15px]">Kashyap's Kairuchi</p>
             <p className="text-gold/90 text-[11px] tracking-wide">KK Food Commerce</p>
@@ -113,9 +116,11 @@ export default function Layout({ page, onNavigate, children }: LayoutProps) {
       <header className="md:hidden sticky top-0 z-30 bg-brand text-white shadow">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gold flex items-center justify-center">
-              <Wheat className="w-4 h-4 text-brand" />
-            </div>
+            <img
+              src="/assets/aistudio/KK_Web_Logo_3d7ef3fe.png"
+              alt="Kashyap's Kairuchi"
+              className="w-9 h-9 rounded-lg object-contain bg-cream p-0.5 shrink-0"
+            />
             <div className="leading-tight">
               <p className="font-display font-bold text-sm">KK POS</p>
               <p className="text-gold/90 text-[10px]">{activeLabel}</p>

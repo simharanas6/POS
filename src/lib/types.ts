@@ -1,4 +1,4 @@
-export type Role = 'super_admin' | 'office_manager' | 'posc' | 'prorc';
+export type Role = 'super_admin' | 'business_founder' | 'office_manager' | 'posc' | 'prorc';
 
 export interface AppUser {
   id: string;
@@ -59,9 +59,12 @@ export interface Invoice {
   invoice_no: string;
   customer_id: string | null;
   customer_name: string;
+  customer_phone?: string | null;
+  customer_address?: string | null;
   subtotal: number;
   discount: number;
   tax: number;
+  tax_rate?: number | null;
   delivery_charge: number;
   total: number;
   payment_method: 'cash' | 'upi' | 'card' | 'bank_transfer';
@@ -69,6 +72,8 @@ export interface Invoice {
   channel: 'counter' | 'online';
   stall_id: string | null;
   invoice_date: string;
+  due_date?: string | null;
+  notes?: string | null;
   created_by: string | null;
   created_at: string;
   items?: InvoiceItem[];

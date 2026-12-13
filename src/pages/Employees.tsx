@@ -183,6 +183,12 @@ export default function Employees() {
         )}
       </div>
 
+      {!isSuperAdmin && (
+        <div className="mt-4 rounded-xl bg-gold-pale/60 border border-gold-pale px-4 py-3 text-sm text-gold-dark font-medium">
+          View only — only Super Administrators can add team members, reset passwords, or edit staff details.
+        </div>
+      )}
+
       {notice && (
         <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 font-medium">{notice}</div>
       )}
@@ -303,6 +309,7 @@ export default function Employees() {
                   <option value="posc">POS Cashier (POSC)</option>
                   <option value="prorc">Pre-order Clerk (PrOrC)</option>
                   <option value="office_manager">Office Manager</option>
+                  <option value="business_founder">Business Founder</option>
                 </select>
               </div>
               <div>
@@ -319,7 +326,7 @@ export default function Employees() {
               </div>
             </div>
             <p className="text-xs text-ink-faint">
-              POS Cashiers and Pre-order Clerks are junior roles with limited access. Office Managers get products, billing, customers, pre-orders, stalls, sourcing and tracking. Only super administrators can create any of these IDs.
+              POS Cashiers and Pre-order Clerks are junior roles with limited access. Office Managers get products, billing, customers, pre-orders, stalls, sourcing and tracking. Business Founders can view everything Super Admins see, while only editing what Office Managers have access to.
             </p>
             {loginError && <p className="text-sm text-brand bg-brand-pale/50 rounded-lg px-3 py-2">{loginError}</p>}
             <div className="flex justify-end gap-2">

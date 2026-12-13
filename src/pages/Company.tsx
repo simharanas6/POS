@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Building2, Save, ShieldCheck, ImagePlus, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/context/AuthContext';
 import { formatDate } from '@/lib/utils';
 import type { CompanyInfo } from '@/lib/types';
 
@@ -8,6 +9,8 @@ const REG_STATUSES = ['not_started', 'pending', 'in_progress', 'registered', 'su
 const LIC_STATUSES = ['not_applied', 'applied', 'active', 'expiring_soon', 'expired', 'renewal_due'];
 
 export default function Company() {
+  const { isSuperAdmin } = useAuth();
+  const readOnly = !isSuperAdmin;
   const [info, setInfo] = useState<CompanyInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -62,7 +65,7 @@ export default function Company() {
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    if (!info) return;
+    if (!info || readOnly) return;
     setSaving(true);
     setMessage(null);
     setError(null);
@@ -94,7 +97,7 @@ export default function Company() {
   const select = (label: string, k: keyof CompanyInfo, options: string[]) => (
     <div>
       <label className="label">{label}</label>
-      <select className="input capitalize" value={(info?.[k] as string) ?? ''} onChange={(e) => set(k, e.target.value)}>
+      <select className="input capitalize" disabled={readOnly} value={(info?.[k] as string) ?? ''} onChange={(e) => set(k, e.target.value)}>
         <option value="">— Select —</option>
         {options.map((o) => <option key={o} value={o}>{o.replace(/_/g, ' ')}</option>)}
       </select>
@@ -104,7 +107,7 @@ export default function Company() {
   const text = (label: string, k: keyof CompanyInfo, placeholder?: string, type = 'text') => (
     <div>
       <label className="label">{label}</label>
-      <input className="input" type={type} value={(info?.[k] as string) ?? ''} onChange={(e) => set(k, e.target.value)} placeholder={placeholder} />
+      <input className="input" type={type} disabled={readOnly} value={(info?.[k] as string) ?? ''} onChange={(e) => set(k, e.target.value)} placeholder={placeholder} />
     </div>
   );
 
@@ -112,6 +115,12 @@ export default function Company() {
     <div>
       <h1 className="font-display text-2xl md:text-3xl font-bold text-ink">Company Details</h1>
       <p className="text-ink-soft text-sm mt-1">Registration, licences and official contact information for KK Food Commerce.</p>
+
+      {readOnly && (
+        <div className="mt-4 rounded-xl bg-gold-pale/60 border border-gold-pale px-4 py-3 text-sm text-gold-dark font-medium">
+          View only — only Super Administrators can edit company registration or licence details.
+        </div>
+      )}
 
       {message && (
         <div className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 font-medium">
@@ -133,20 +142,22 @@ export default function Company() {
                 <ImagePlus className="w-6 h-6" />
               </div>
             )}
-            <div className="flex flex-col gap-2">
-              <div className="flex gap-2">
-                <button type="button" onClick={() => fileRef.current?.click()} className="btn-secondary !py-1.5 text-sm">
-                  <ImagePlus className="w-4 h-4" /> {info?.logo_url ? 'Change logo' : 'Upload logo'}
-                </button>
-                {info?.logo_url && (
-                  <button type="button" onClick={() => set('logo_url', '')} className="btn-secondary !py-1.5 text-sm text-brand">
-                    <Trash2 className="w-4 h-4" /> Remove
+            {!readOnly && (
+              <div className="flex flex-col gap-2">
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => fileRef.current?.click()} className="btn-secondary !py-1.5 text-sm">
+                    <ImagePlus className="w-4 h-4" /> {info?.logo_url ? 'Change logo' : 'Upload logo'}
                   </button>
-                )}
+                  {info?.logo_url && (
+                    <button type="button" onClick={() => set('logo_url', '')} className="btn-secondary !py-1.5 text-sm text-brand">
+                      <Trash2 className="w-4 h-4" /> Remove
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs text-ink-faint">Shown on your invoices. A square logo looks best.</p>
+                <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={pickLogo} />
               </div>
-              <p className="text-xs text-ink-faint">Shown on your invoices. A square logo looks best.</p>
-              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={pickLogo} />
-            </div>
+            )}
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {text('Legal / trade name', 'legal_name', 'KK Food Commerce')}
@@ -155,7 +166,7 @@ export default function Company() {
             {select('Registration status', 'registration_status', REG_STATUSES)}
             <div>
               <label className="label">Date of incorporation</label>
-              <input className="input" type="date" value={info?.incorporation_date ?? ''} onChange={(e) => set('incorporation_date', e.target.value)} />
+              <input className="input" type="date" disabled={readOnly} value={info?.incorporation_date ?? ''} onChange={(e) => set('incorporation_date', e.target.value)} />
               {info?.incorporation_date && <p className="text-xs text-ink-faint mt-1">Incorporated {formatDate(info.incorporation_date)}</p>}
             </div>
             {text('GST number', 'gst_number', '29ABCDE1234F1Z5')}
@@ -170,7 +181,7 @@ export default function Company() {
             {select('FSSAI status', 'fssai_status', LIC_STATUSES)}
             <div>
               <label className="label">Licence expiry</label>
-              <input className="input" type="date" value={info?.fssai_expiry ?? ''} onChange={(e) => set('fssai_expiry', e.target.value)} />
+              <input className="input" type="date" disabled={readOnly} value={info?.fssai_expiry ?? ''} onChange={(e) => set('fssai_expiry', e.target.value)} />
               {info?.fssai_expiry && <p className="text-xs text-ink-faint mt-1">Valid till {formatDate(info.fssai_expiry)}</p>}
             </div>
           </div>
@@ -181,7 +192,7 @@ export default function Company() {
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label className="label">Registered address</label>
-              <textarea className="input min-h-[72px]" value={info?.registered_address ?? ''} onChange={(e) => set('registered_address', e.target.value)} />
+              <textarea className="input min-h-[72px]" disabled={readOnly} value={info?.registered_address ?? ''} onChange={(e) => set('registered_address', e.target.value)} />
             </div>
             {text('Contact phone', 'contact_phone')}
             {text('Contact email', 'contact_email', undefined, 'email')}
@@ -192,9 +203,11 @@ export default function Company() {
           <p className="text-xs text-ink-faint">
             {info?.updated_at ? `Last updated ${formatDate(info.updated_at)}` : 'Not saved yet'}
           </p>
-          <button type="submit" disabled={saving} className="btn-primary">
-            <Save className="w-4 h-4" /> {saving ? 'Saving…' : 'Save company details'}
-          </button>
+          {!readOnly && (
+            <button type="submit" disabled={saving} className="btn-primary">
+              <Save className="w-4 h-4" /> {saving ? 'Saving…' : 'Save company details'}
+            </button>
+          )}
         </div>
       </form>
     </div>

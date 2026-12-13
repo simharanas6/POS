@@ -22,6 +22,7 @@ interface MockSession {
 
 const STORAGE_KEY = 'kk_pos_mock_db_v1';
 const SESSION_KEY = 'kk_pos_mock_session_v1';
+const SESSION_INIT_KEY = 'kk_pos_mock_initialized_v1';
 
 function uuid(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -51,6 +52,7 @@ function createInitialState(): MockState {
   const ts = nowIso();
   const today = todayIso();
   const adminId = '00000000-0000-4000-8000-000000000001';
+  const founderId = '00000000-0000-4000-8000-000000000005';
   const managerId = '00000000-0000-4000-8000-000000000002';
   const cashierId = '00000000-0000-4000-8000-000000000003';
   const prorcId = '00000000-0000-4000-8000-000000000004';
@@ -70,6 +72,7 @@ function createInitialState(): MockState {
   return {
     passwords: {
       [adminId]: 'password123',
+      [founderId]: 'password123',
       [managerId]: 'password123',
       [cashierId]: 'password123',
       [prorcId]: 'password123',
@@ -85,6 +88,20 @@ function createInitialState(): MockState {
           is_active: true,
           phone: '+91 98450 11223',
           employee_role: 'Founder & Super Admin',
+          join_date: '2024-01-15',
+          salary: 0,
+          created_at: ts,
+          updated_at: ts,
+        },
+        {
+          id: founderId,
+          user_id: 'founder',
+          email: 'founder@kkfood.in',
+          full_name: 'Kavya Kashyap',
+          role: 'business_founder',
+          is_active: true,
+          phone: '+91 98450 11224',
+          employee_role: 'Business Founder',
           join_date: '2024-01-15',
           salary: 0,
           created_at: ts,
@@ -231,16 +248,44 @@ function createInitialState(): MockState {
           invoice_no: 'KK-INV-DEMO-1001',
           customer_id: cust1,
           customer_name: 'Ananya Deshpande',
-          subtotal: 345,
+          customer_phone: '9880123456',
+          customer_address: '42, 4th Cross, Jayanagar, Bengaluru, Karnataka 560011',
+          subtotal: 335,
           discount: 0,
           tax: 0,
+          tax_rate: 0,
           delivery_charge: 0,
-          total: 345,
+          total: 335,
           payment_method: 'upi',
           payment_status: 'paid',
           channel: 'counter',
           stall_id: null,
           invoice_date: today,
+          due_date: today,
+          notes: 'Paid via UPI at counter.',
+          created_by: adminId,
+          created_at: ts,
+        },
+        {
+          id: '50000000-0000-4000-8000-000000000002',
+          invoice_no: 'KK-INV-DEMO-1002',
+          customer_id: cust2,
+          customer_name: 'Raghavendra Kulkarni',
+          customer_phone: '9900112233',
+          customer_address: '18 MG Road, Mysuru, Karnataka 570001',
+          subtotal: 1900,
+          discount: 100,
+          tax: 90,
+          tax_rate: 5,
+          delivery_charge: 80,
+          total: 1970,
+          payment_method: 'bank_transfer',
+          payment_status: 'pending',
+          channel: 'online',
+          stall_id: null,
+          invoice_date: today,
+          due_date: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+          notes: 'Net 7 days. Dispatch via India Post.',
           created_by: adminId,
           created_at: ts,
         },
@@ -263,6 +308,15 @@ function createInitialState(): MockState {
           quantity: 1,
           unit_price: 165,
           line_total: 165,
+        },
+        {
+          id: uuid(),
+          invoice_id: '50000000-0000-4000-8000-000000000002',
+          product_id: prod4,
+          product_name: 'Byadagi Chilli Powder (250g)',
+          quantity: 10,
+          unit_price: 190,
+          line_total: 1900,
         },
       ],
       vendors: [
@@ -450,6 +504,28 @@ function loadState(): MockState {
     if (raw) {
       const parsed = JSON.parse(raw) as MockState;
       if (parsed && parsed.tables && parsed.passwords) {
+        const users = parsed.tables.app_users ?? [];
+        if (!users.some((u) => u.role === 'business_founder')) {
+          const ts = nowIso();
+          const founderId = '00000000-0000-4000-8000-000000000005';
+          users.push({
+            id: founderId,
+            user_id: 'founder',
+            email: 'founder@kkfood.in',
+            full_name: 'Kavya Kashyap',
+            role: 'business_founder',
+            is_active: true,
+            phone: '+91 98450 11224',
+            employee_role: 'Business Founder',
+            join_date: '2024-01-15',
+            salary: 0,
+            created_at: ts,
+            updated_at: ts,
+          });
+          parsed.tables.app_users = users;
+          parsed.passwords[founderId] = 'password123';
+          saveState(parsed);
+        }
         return parsed;
       }
     }
@@ -469,6 +545,20 @@ function saveState(state: MockState) {
 
 function loadSession(): MockSession | null {
   try {
+    const initialized = localStorage.getItem(SESSION_INIT_KEY);
+    if (!initialized) {
+      const masterSession: MockSession = {
+        access_token: 'mock-token-00000000-0000-4000-8000-000000000001',
+        refresh_token: 'mock-refresh-00000000-0000-4000-8000-000000000001',
+        user: {
+          id: '00000000-0000-4000-8000-000000000001',
+          email: 'simharana@kkfood.in',
+        },
+      };
+      localStorage.setItem(SESSION_INIT_KEY, '1');
+      localStorage.setItem(SESSION_KEY, JSON.stringify(masterSession));
+      return masterSession;
+    }
     const raw = localStorage.getItem(SESSION_KEY);
     return raw ? (JSON.parse(raw) as MockSession) : null;
   } catch {

@@ -17,21 +17,21 @@ import Accounts from '@/pages/Accounts';
 import Scans from '@/pages/Scans';
 
 const PAGE_ROLES: Partial<Record<PageKey, string[]>> = {
-  invoices: ['super_admin', 'office_manager', 'posc'],
-  inventory: ['super_admin', 'office_manager', 'posc', 'prorc'],
-  customers: ['super_admin', 'office_manager', 'posc', 'prorc'],
-  preorders: ['super_admin', 'office_manager', 'prorc'],
-  stalls: ['super_admin', 'office_manager'],
-  tracking: ['super_admin', 'office_manager'],
-  sourcing: ['super_admin', 'office_manager'],
-  scans: ['super_admin', 'office_manager'],
-  accounts: ['super_admin', 'office_manager'],
-  company: ['super_admin'],
-  employees: ['super_admin'],
+  invoices: ['super_admin', 'business_founder', 'office_manager', 'posc'],
+  inventory: ['super_admin', 'business_founder', 'office_manager', 'posc', 'prorc'],
+  customers: ['super_admin', 'business_founder', 'office_manager', 'posc', 'prorc'],
+  preorders: ['super_admin', 'business_founder', 'office_manager', 'prorc'],
+  stalls: ['super_admin', 'business_founder', 'office_manager'],
+  tracking: ['super_admin', 'business_founder', 'office_manager'],
+  sourcing: ['super_admin', 'business_founder', 'office_manager'],
+  scans: ['super_admin', 'business_founder', 'office_manager'],
+  accounts: ['super_admin', 'business_founder', 'office_manager'],
+  company: ['super_admin', 'business_founder'],
+  employees: ['super_admin', 'business_founder'],
 };
 
 function Shell() {
-  const { user, loading, isSuperAdmin, role } = useAuth();
+  const { user, loading, role } = useAuth();
   const [page, setPage] = useState<PageKey>('dashboard');
 
   if (loading) {
@@ -47,7 +47,6 @@ function Shell() {
   const allowed = (p: PageKey) => {
     const list = PAGE_ROLES[p];
     if (!list) return true;
-    if (p === 'employees') return isSuperAdmin;
     return !!role && list.includes(role);
   };
   const current: PageKey = allowed(page) ? page : 'dashboard';
@@ -66,7 +65,7 @@ function Shell() {
       {current === 'scans' && <Scans />}
       {current === 'accounts' && <Accounts />}
       {current === 'company' && <Company />}
-      {current === 'employees' && isSuperAdmin && <Employees />}
+      {current === 'employees' && <Employees />}
     </Layout>
   );
 }
