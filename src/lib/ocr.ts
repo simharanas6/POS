@@ -51,7 +51,7 @@ export const ocrFiles = async (
   const results: string[] = new Array(files.length).fill('');
   let next = 0;
 
-  const runOne = async (slot: number) => {
+  const runOne = async () => {
     const worker = await createWorker('eng');
     while (next < files.length) {
       const idx = next++;
@@ -68,6 +68,6 @@ export const ocrFiles = async (
   };
 
   const parallelism = Math.min(4, files.length);
-  await Promise.all(Array.from({ length: parallelism }, (_, i) => runOne(i)));
+  await Promise.all(Array.from({ length: parallelism }, () => runOne()));
   return results;
 };

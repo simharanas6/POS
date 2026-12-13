@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Wheat, Lock, Mail, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { supabase } from '@/lib/supabase';
+import { isSupabaseMock, supabase } from '@/lib/supabase';
 
 function friendlyError(message: string): string {
   if (/invalid login credentials/i.test(message)) {
@@ -160,6 +160,14 @@ export default function Login() {
           <p className="text-xs text-ink-faint mt-8 text-center leading-relaxed">
             Sign in with your user ID (e.g. simharana) or email.<br />
             Accounts are created by the super administrator.
+            {isSupabaseMock && (
+              <>
+                <br />
+                <span className="text-ink-soft font-medium">
+                  Demo credentials: simharana / password123
+                </span>
+              </>
+            )}
           </p>
         </div>
       </div>

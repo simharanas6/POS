@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { supabase } from '@/lib/supabase';
+import { invokeManageUsers, supabase } from '@/lib/supabase';
 import type { AppUser, Role } from '@/lib/types';
 
 interface AuthContextValue {
@@ -71,21 +71,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const signInFallback = async (identifier: string, password: string): Promise<{ error: string | null }> => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-users`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({ action: 'sign_in', identifier, password }),
+      const { ok, status, data: body } = await invokeManageUsers({
+        action: 'sign_in',
+        identifier,
+        password,
       });
-      const body = await res.json();
-      if (!res.ok || body.error || !body.session) {
-        return { error: body.error ?? `Sign-in failed (${res.status}).` };
+      const sess = body.session as { access_token?: string; refresh_token?: string } | undefined;
+      if (!ok || body.error || !sess?.access_token || !sess?.refresh_token) {
+        return { error: (body.error as string | undefined) ?? `Sign-in failed (${status}).` };
       }
       const { error: setErr } = await supabase.auth.setSession({
-        access_token: body.session.access_token,
-        refresh_token: body.session.refresh_token,
+        access_token: sess.access_token,
+        refresh_token: sess.refresh_token,
       });
       if (setErr) {
         return { error: setErr.message };

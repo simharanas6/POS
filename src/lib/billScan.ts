@@ -86,7 +86,7 @@ export const parseBillText = (rawText: string): BillScan => {
 
   const vendorGuess =
     findLabeled(text, [
-      /(?:vendor|supplier|sold\s*by|from|M\/s\.?)\s*[:\-]?\s*([A-Za-z0-9&.,'\-\s]{3,60})/i,
+      /(?:vendor|supplier|sold\s*by|from|M\/s\.?)\s*[:-]?\s*([A-Za-z0-9&.,'\s-]{3,60})/i,
     ]) ??
     lines.slice(0, 6).find((l) => looksLikeBusinessName(l)) ??
     null;
@@ -95,7 +95,7 @@ export const parseBillText = (rawText: string): BillScan => {
   const gstinGuess = lines.map(gstinLike).find(Boolean) ?? null;
   const dateGuess = lines.map(dateLike).find(Boolean) ?? null;
   const billNoGuess = findLabeled(text, [
-    /(?:bill|invoice|receipt|ref)\s*(?:no\.?|number|#)?\s*[:\-]?\s*([A-Za-z0-9\-/]{3,20})/i,
+    /(?:bill|invoice|receipt|ref)\s*(?:no\.?|number|#)?\s*[:-]?\s*([A-Za-z0-9/-]{3,20})/i,
   ]);
   const totalGuess = totalFromLines(lines);
 

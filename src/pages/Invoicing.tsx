@@ -13,7 +13,7 @@ interface CartLine {
   quantity: number;
 }
 
-interface CustomerOption extends Customer {}
+type CustomerOption = Customer;
 
 interface HistoryLine extends Invoice {
   items?: InvoiceItem[];

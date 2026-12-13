@@ -61,15 +61,6 @@ const importFields: CsvField[] = [
   { key: 'import_date', label: 'Date', aliases: ['date', 'import date', 'purchase date'] },
 ];
 
-const quoteFields: CsvField[] = [
-  { key: 'vendor', label: 'Vendor name', aliases: ['vendor', 'vendor name', 'supplier'] },
-  { key: 'material_name', label: 'Material name', aliases: ['material', 'material name', 'item'] },
-  { key: 'unit_price', label: 'Unit price', aliases: ['unit price', 'price', 'rate', 'cost'] },
-  { key: 'unit', label: 'Unit', aliases: ['unit'] },
-  { key: 'location', label: 'Location', aliases: ['location', 'market', 'city', 'place'] },
-  { key: 'quoted_on', label: 'Quoted on', aliases: ['quoted on', 'date', 'quote date'] },
-];
-
 export default function Sourcing() {
   const { user } = useAuth();
   const [vendors, setVendors] = useState<Vendor[]>([]);
@@ -235,12 +226,6 @@ export default function Sourcing() {
     setQuoteModal(false);
     void fetchAll();
     setSaving(false);
-  };
-
-  const removeQuote = async (qt: VendorPriceQuote) => {
-    if (!window.confirm(`Delete this price entry for "${qt.material_name}" from ${qt.vendor_name ?? 'unknown vendor'}?`)) return;
-    await supabase.from('vendor_price_quotes').delete().eq('id', qt.id);
-    void fetchAll();
   };
 
   const saveBatch = async (e: FormEvent) => {

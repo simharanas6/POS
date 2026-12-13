@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import EmptyState from '@/components/EmptyState';
 import type { Invoice, Order, PreOrder, Product } from '@/lib/types';
+import type { PageKey } from '@/components/Layout';
 
 interface Stats {
   products: number;
@@ -14,7 +15,7 @@ interface Stats {
   inTransit: number;
 }
 
-export default function Dashboard({ onNavigate }: { onNavigate: (p: any) => void }) {
+export default function Dashboard({ onNavigate }: { onNavigate: (p: PageKey) => void }) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [recent, setRecent] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +50,14 @@ export default function Dashboard({ onNavigate }: { onNavigate: (p: any) => void
     })();
   }, []);
 
-  const cards = [
+  const cards: {
+    key: PageKey;
+    label: string;
+    value: string;
+    sub: string;
+    icon: typeof TrendingUp;
+    tone: string;
+  }[] = [
     { key: 'inventory', label: "Today's Sales", value: stats ? formatCurrency(stats.todaySales) : '…', sub: stats ? `${stats.todayCount} bill${stats.todayCount === 1 ? '' : 's'} today` : '', icon: TrendingUp, tone: 'bg-gold/20 text-gold-dark' },
     { key: 'inventory', label: 'Active Products', value: stats ? String(stats.products) : '…', sub: stats && stats.lowStock > 0 ? `${stats.lowStock} running low` : 'Stock healthy', icon: Package, tone: 'bg-brand-pale text-brand' },
     { key: 'preorders', label: 'Open Pre-orders', value: stats ? String(stats.openPreOrders) : '…', sub: 'Awaiting fulfilment', icon: ClipboardList, tone: 'bg-gold/20 text-gold-dark' },

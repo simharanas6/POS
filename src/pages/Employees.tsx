@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { IdCard, Pencil, KeyRound, UserPlus, Trash2 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { invokeManageUsers, supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { formatCurrency, formatDate, logActivity } from '@/lib/utils';
 import Modal from '@/components/Modal';
 import EmptyState from '@/components/EmptyState';
 import { useLiveSync } from '@/hooks/useLiveSync';
 import { roleLabel } from '@/components/Layout';
-import type { AppUser, Role } from '@/lib/types';
+import type { Role } from '@/lib/types';
 
 interface TeamRow {
   id: string;
@@ -95,13 +95,9 @@ export default function Employees() {
     setSaving(true);
     setLoginError(null);
     try {
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-users`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token ?? ''}`,
-        },
-        body: JSON.stringify({
+      const token = (await supabase.auth.getSession()).data.session?.access_token ?? '';
+      const { ok, status, data: body } = await invokeManageUsers(
+        {
           action: 'create',
           requestorId: me?.id,
           userId: loginForm.user_id.trim(),
@@ -109,10 +105,10 @@ export default function Employees() {
           password: loginForm.password,
           fullName: loginForm.full_name.trim(),
           role: loginForm.role,
-        }),
-      });
-      const body = await res.json();
-      if (!res.ok || body.error) throw new Error(body.error ?? `Request failed (${res.status})`);
+        },
+        token,
+      );
+      if (!ok || body.error) throw new Error((body.error as string | undefined) ?? `Request failed (${status})`);
       if (me) logActivity('User created', `${loginForm.user_id.trim()} (${loginForm.role})`, me.user_id, me.id);
       setNotice(`Login "${loginForm.user_id.trim()}" created. Share the password with them securely.`);
       setLoginModal(false);
@@ -131,16 +127,12 @@ export default function Employees() {
     setSaving(true);
     setResetError(null);
     try {
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-users`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token ?? ''}`,
-        },
-        body: JSON.stringify({ action: 'reset_password', requestorId: me?.id, targetId: resetFor.id, password: newPassword }),
-      });
-      const body = await res.json();
-      if (!res.ok || body.error) throw new Error(body.error ?? `Request failed (${res.status})`);
+      const token = (await supabase.auth.getSession()).data.session?.access_token ?? '';
+      const { ok, status, data: body } = await invokeManageUsers(
+        { action: 'reset_password', requestorId: me?.id, targetId: resetFor.id, password: newPassword },
+        token,
+      );
+      if (!ok || body.error) throw new Error((body.error as string | undefined) ?? `Request failed (${status})`);
       if (me) logActivity('Password reset', `For ${resetFor.user_id}`, me.user_id, me.id);
       setNotice(`Password updated for "${resetFor.user_id}".`);
       setResetFor(null);
@@ -162,16 +154,12 @@ export default function Employees() {
     if (m.id === me?.id) return;
     if (!window.confirm(`Delete login "${m.user_id}" (${m.email})? They will no longer be able to sign in.`)) return;
     try {
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-users`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token ?? ''}`,
-        },
-        body: JSON.stringify({ action: 'delete', requestorId: me?.id, targetId: m.id }),
-      });
-      const body = await res.json();
-      if (!res.ok || body.error) throw new Error(body.error ?? `Request failed (${res.status})`);
+      const token = (await supabase.auth.getSession()).data.session?.access_token ?? '';
+      const { ok, status, data: body } = await invokeManageUsers(
+        { action: 'delete', requestorId: me?.id, targetId: m.id },
+        token,
+      );
+      if (!ok || body.error) throw new Error((body.error as string | undefined) ?? `Request failed (${status})`);
       if (me) logActivity('User deleted', m.user_id, me.user_id, me.id);
       void fetchTeam();
     } catch (err) {

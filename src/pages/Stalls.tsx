@@ -39,7 +39,6 @@ export default function Stalls() {
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<Stall | null>(null);
   const [csvOpen, setCsvOpen] = useState(false);
-  const [csvError, setCsvError] = useState<string | null>(null);
 
   const fetchAll = async () => {
     setLoading(true);
@@ -143,7 +142,7 @@ export default function Stalls() {
       sold_at: new Date().toISOString(),
     });
     if (err) {
-      setCsvError(err.message);
+      setError(err.message);
       return;
     }
     await openDetail(detail);

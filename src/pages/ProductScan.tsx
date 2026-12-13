@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { ScanLine, Upload, Loader2, CheckCircle2, AlertCircle, Package } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { parseProductLines, type ParsedProduct } from '@/lib/productScan';
@@ -93,8 +93,6 @@ export default function ProductScan() {
     setRows((rs) => rs.map((r) => (savedNames.has(r.name) && r.status === 'done' ? { ...r, status: 'saved' } : r)));
     setImported(payload.length);
   };
-
-  const busy = rows.filter((r) => r.status === 'ocr').length;
 
   return (
     <div>
