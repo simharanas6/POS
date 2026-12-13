@@ -1,0 +1,4 @@
+project_id = "kk-pos"
+
+[functions.manage-users]
+verify_jwt = false
